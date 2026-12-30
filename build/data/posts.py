@@ -7,7 +7,7 @@ POSTS = [
     {
         "slug": "how-much-new-ac-unit-cost-phoenix-2026",
         "title": "How Much Does a New AC Unit Cost in Phoenix in 2026?",
-        "meta_description": "2026 Phoenix AC installation costs: real pricing, R-454B refrigerant change, SEER2 decisions, SRP Cool Cash rebates, and what's actually driving the number. From $8,400 to $17,000 installed.",
+        "meta_description": "2026 Phoenix AC install costs by tier, R-454B refrigerant impact, SRP Cool Cash rebates, and what drives the number — $8,400 to $17,000 installed.",
         "keywords": ["new ac cost phoenix", "ac installation cost phoenix", "ac replacement cost arizona"],
         "author": "Instant Heating and Air",
         "date": "2026-03-14",

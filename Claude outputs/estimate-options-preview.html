@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ServiceIQ — Estimate Options Preview</title>
+<style>
+  :root{ --brand:#0b5c9c; --brand-dark:#0a3d66; }
+  *{box-sizing:border-box}
+  body{margin:0;background:#f1f5f9;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0f172a}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px 16px}     /* wider on desktop */
+  .card-shell{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(2,6,23,.08);overflow:hidden}
+  .head{border-bottom:1px solid #f1f5f9;padding:18px 26px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-size:20px;font-weight:800;color:var(--brand-dark)}
+  .meta{text-align:right;font-size:12px;color:#94a3b8}
+  .body{padding:26px}
+  h1{font-size:24px;font-weight:800;color:var(--brand-dark);margin:0}
+  .prepared{font-size:13px;color:#64748b;margin:2px 0 0}
+  .intro{font-size:14px;color:#475569;margin:12px 0 0;max-width:640px}
+  .guide{text-align:center;margin:26px auto 20px;max-width:640px}
+  .guide h2{font-size:20px;font-weight:800;color:var(--brand-dark);margin:0}
+  .guide p{font-size:14px;color:#64748b;max-width:420px;margin:6px auto 0}
+  .trust{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:12px;font-weight:500;color:#64748b;margin-top:12px}
+
+  /* Options grid: shared rows so name/price/details/button line up across cards */
+  .grid{display:grid;gap:20px}
+  @media(min-width:640px){ .grid{grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto 1fr auto} }
+  .opt{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 3px rgba(2,6,23,.06);overflow:hidden}
+  @media(min-width:640px){ .opt{display:grid;grid-row:span 5;grid-template-rows:subgrid} }
+  .opt.rec{border-color:#fcd34d;box-shadow:0 10px 28px rgba(2,6,23,.12)}
+  .opt.sel{border-color:var(--brand);box-shadow:0 12px 30px rgba(11,92,156,.22);outline:2px solid var(--brand)}
+  .imgrow{position:relative}
+  .photo{height:160px;background-size:cover;background-position:center}
+  .p1{background:linear-gradient(135deg,#93c5fd,#3b82f6)}
+  .p2{background:linear-gradient(135deg,#a7f3d0,#10b981)}
+  .p3{background:linear-gradient(135deg,#fdba74,#f97316)}
+  .photos2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#f1f5f9}
+  .ribbon{position:absolute;left:0;right:0;top:0;z-index:10;background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#fff;text-align:center;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:6px}
+  .check{position:absolute;right:12px;top:12px;z-index:10;height:30px;width:30px;border-radius:999px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 2px 6px rgba(2,6,23,.2);border:2px solid #fff}
+  .rec .check{top:38px}
+  .r{padding:0 20px}
+  .r.name{padding-top:20px}
+  .r.price{padding-top:12px}
+  .r.details{padding-top:12px}
+  .r.btn{padding-top:18px;padding-bottom:20px}
+  .oname{font-size:18px;font-weight:800;color:var(--brand-dark);margin:0;line-height:1.25}
+  .osum{font-size:13px;color:#64748b;margin:2px 0 0}
+  .price{font-size:30px;font-weight:800;color:var(--brand-dark)}
+  .strike{font-size:14px;color:#94a3b8;text-decoration:line-through;margin-right:8px;font-weight:600}
+  .save{display:inline-block;margin-top:6px;background:#d1fae5;color:#047857;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+  .details{font-size:13px;line-height:1.55;color:#475569;margin:0}
+  .selbtn{border-radius:12px;padding:11px;text-align:center;font-size:14px;font-weight:800}
+  .pick{border:2px solid #e2e8f0;color:#64748b}
+  .picked{background:var(--brand);color:#fff}
+
+  .narrow{max-width:640px;margin:0 auto}
+  .deposit{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:12px 16px;margin-top:22px}
+  .deposit .lbl{font-size:14px;color:#78350f}.deposit .lbl b{color:#78350f}
+  .deposit .sub{font-size:12px;color:#b45309;margin-top:2px}.deposit .amt{font-size:18px;font-weight:800;color:#78350f}
+  .approve{border:1px solid #e2e8f0;background:#fff;border-radius:16px;padding:20px;margin-top:16px;box-shadow:0 1px 3px rgba(2,6,23,.06)}
+  .approve h3{margin:0;font-size:16px;font-weight:800;color:var(--brand-dark)}
+  .approve p{font-size:14px;color:#64748b;margin:4px 0 0}
+  .lbl2{display:block;font-size:12px;font-weight:700;color:#475569;margin-top:16px}
+  .inp{width:100%;margin-top:4px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:14px}
+  .sig{margin-top:6px;height:110px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px}
+  .cta{width:100%;margin-top:16px;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgba(11,92,156,.25);cursor:pointer}
+  .fine{text-align:center;font-size:12px;color:#94a3b8;margin-top:10px}
+  .foot{text-align:center;font-size:12px;color:#94a3b8;margin-top:16px}
+</style></head>
+<body>
+<div class="wrap">
+  <div class="card-shell">
+    <div class="head">
+      <div class="logo">Instant Heating &amp; Air</div>
+      <div class="meta"><div style="font-weight:600;color:#64748b">EST-0112</div><div>(623) 352-9802</div></div>
+    </div>
+    <div class="body">
+      <h1>New estimate 2 &amp; 5 ton</h1>
+      <div class="prepared">Prepared for Marcus</div>
+      <div class="intro">Thanks for having us out today — here are a few ways we can get your home comfortable again. Take a look and pick what works best for you.</div>
+
+      <div class="guide">
+        <h2>Choose the option that&rsquo;s right for you</h2>
+        <p>Pick an option below, then approve and sign online. There&rsquo;s no payment due until you approve.</p>
+        <div class="trust"><span>🔒 Secure online approval</span><span>🛡 Licensed #ROC-334289</span><span>☎ Questions? (623) 352-9802</span></div>
+      </div>
+
+      <div class="grid">
+        <!-- Good — long 3-line name to prove price alignment -->
+        <div class="opt">
+          <div class="imgrow"><div class="photo p1"></div></div>
+          <div class="r name"><h3 class="oname">AC Pro M Series SEER 15.2 Split HP15</h3><div class="osum">4 ton + 2 ton</div></div>
+          <div class="r price"><span class="price">$16,752.00</span></div>
+          <div class="r details"><p class="details">Two complete matched systems installed and started up, old equipment hauled away, and a 10-year parts warranty. Great efficiency at a smart price.</p></div>
+          <div class="r btn"><div class="selbtn pick">Select this option</div></div>
+        </div>
+
+        <!-- Better (recommended + selected) -->
+        <div class="opt rec sel">
+          <div class="imgrow"><div class="ribbon">★ Most popular choice</div><div class="check">✓</div><div class="photos2"><div class="photo p2"></div><div class="photo p1"></div></div></div>
+          <div class="r name"><h3 class="oname">Runtru SEER 14 Split HP14</h3><div class="osum">4 ton + 2 ton</div></div>
+          <div class="r price"><span class="price">$17,321.00</span></div>
+          <div class="r details"><p class="details">Two Trane-built Runtru systems — dependable comfort with the Trane name behind it, professional install, haul-away, and a 10-year parts warranty. The most popular pick.</p></div>
+          <div class="r btn"><div class="selbtn picked">✓ Selected</div></div>
+        </div>
+
+        <!-- Best -->
+        <div class="opt">
+          <div class="imgrow"><div class="photo p3"></div></div>
+          <div class="r name"><h3 class="oname">Trane SEER 14 Split HP14</h3><div class="osum">4 ton + 2 ton</div></div>
+          <div class="r price"><span class="price">$20,170.00</span></div>
+          <div class="r details"><p class="details">Two premium Trane systems — the gold standard for reliability and resale, professional install, haul-away, and Trane's 10-year warranty. Top-tier peace of mind.</p></div>
+          <div class="r btn"><div class="selbtn pick">Select this option</div></div>
+        </div>
+      </div>
+
+      <div class="narrow">
+        <div class="deposit">
+          <div class="lbl"><b>Deposit to get started</b><div class="sub">10% of Runtru SEER 14 Split HP14 · balance $15,588.90 after</div></div>
+          <div class="amt">$1,732.10</div>
+        </div>
+
+        <div class="approve">
+          <h3>Approve your selection</h3>
+          <p>You&rsquo;ve chosen <b style="color:#334155">Runtru SEER 14 Split HP14</b> — <b style="color:var(--brand-dark)">$17,321.00</b>, with a $1,732.10 deposit to get started. Approve below and Instant Heating &amp; Air will take it from here.</p>
+          <label class="lbl2">Your name<input class="inp" placeholder="Type your full name"></label>
+          <div class="lbl2" style="display:flex;justify-content:space-between"><span>Signature <span style="font-weight:400;color:#94a3b8">(optional)</span></span><span style="color:#94a3b8;font-weight:400">Clear</span></div>
+          <div class="sig">Sign here</div>
+        </div>
+
+        <button class="cta">Approve Runtru SEER 14 Split HP14 — $17,321.00</button>
+        <div class="fine">A deposit of $1,732.10 (10%) will be collected to reserve your spot. Secure &amp; no obligation — you only pay once you approve.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Powered by ServiceIQ · Terms</div>
+</div>
+</body></html>

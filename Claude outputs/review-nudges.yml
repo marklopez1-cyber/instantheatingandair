@@ -1,0 +1,22 @@
+name: Review nudges
+
+# Sends the one-time gentle review nudge N days after a review request when the customer hasn't
+# clicked through to Google or left private feedback (opt-in per company in Business Setup).
+# Runs a few times a day — the endpoint is idempotent and only picks up requests past their nudge
+# window. Uses the same CRON_SECRET repository secret as the other reminder crons, which must match
+# the CRON_SECRET env var on the ServiceIQ web service in Railway.
+
+on:
+  schedule:
+    - cron: "0 15,19,23 * * *"   # 15:00 / 19:00 / 23:00 UTC (~8am / 12pm / 4pm Phoenix)
+  workflow_dispatch: {}          # allows a manual run from the Actions tab
+
+jobs:
+  send-nudges:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping review-nudges endpoint
+        run: |
+          curl -fsS -X POST "https://serviceiq.appdepot.net/api/cron/review-nudges" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -w "\nHTTP %{http_code}\n"

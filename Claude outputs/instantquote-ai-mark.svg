@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Instant Quote AI">
+  <defs>
+    <linearGradient id="iqBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3EB0F5"/>
+      <stop offset="1" stop-color="#0B5C9C"/>
+    </linearGradient>
+  </defs>
+  <!-- app badge -->
+  <rect x="40" y="40" width="432" height="432" rx="108" fill="url(#iqBlue)"/>
+  <!-- lightning bolt = instant -->
+  <path d="M292 116 L168 276 L244 276 L216 396 L348 232 L268 232 Z" fill="#ffffff"/>
+  <!-- AI sparkle -->
+  <path d="M374 130 L384 156 L410 166 L384 176 L374 202 L364 176 L338 166 L364 156 Z" fill="#ffffff" opacity="0.95"/>
+</svg>

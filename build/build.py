@@ -22,20 +22,7 @@ BASE_PATH = os.environ.get("BASE_PATH", "").rstrip("/")
 # Cache-busting build stamp. Appended as ?v=ASSET_VERSION on every CSS/JS link.
 # Browsers (and CDNs) treat the URL as new on each deploy, so visitors always
 # get the latest stylesheet and scripts even if their cached HTML is stale.
-def _asset_version():
-    # Content-based cache-bust: hash the CSS/JS assets so the stamp changes only when those
-    # files actually change - not on every build. Rebuilds stay byte-identical when assets are
-    # unchanged, preventing spurious per-build diffs and cross-build merge conflicts on every page.
-    _root = Path(__file__).resolve().parent.parent
-    _h = hashlib.sha1()
-    for _p in sorted((_root / "assets").rglob("*")):
-        if _p.is_file() and _p.suffix.lower() in (".css", ".js"):
-            _h.update(_p.relative_to(_root).as_posix().encode())
-            _h.update(b"\x00")
-            _h.update(_p.read_bytes())
-    return _h.hexdigest()[:12]
-
-ASSET_VERSION = _asset_version()
+ASSET_VERSION = time.strftime("%Y%m%d%H%M")
 
 # Make the data folder importable
 ROOT = Path(__file__).resolve().parent.parent
@@ -346,15 +333,14 @@ def estimate_modal():
       </p>
       <input type="hidden" name="_subject" value="New Estimate Request — Instant Heating and Air">
       <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_blacklist" value="let me know when i am subscribed,please keep me posted,send me news and updates by email,seo services,search engine optimization,digital marketing,web design services,guest post,backlink,link building,dofollow,increase your website traffic,rank higher on google,we can help you rank,outreach specialist,cryptocurrency,crypto investment,bitcoin,casino,viagra">
-      <input type="hidden" name="_captcha" value="true">
+      <input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_next" value="{SITE['success_redirect']}">
       <input type="hidden" name="form_type" value="estimate_request">
       <!-- Bot traps: both hidden by CSS. Real users won't touch them; bots
            auto-fill anything with a legit-looking name attribute. -->
       <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="hp-field" aria-hidden="true">
-        <label>Website</label>
+        <label>Website (leave blank)</label>
         <input type="text" name="website" tabindex="-1" autocomplete="off">
       </div>
 
@@ -483,15 +469,15 @@ def footer():
         </div>
       </div>
       <div>
-        <h4>SERVICES</h4>
+        <h3>SERVICES</h3>
         {svc_links}
       </div>
       <div>
-        <h4>SERVICE AREAS</h4>
+        <h3>SERVICE AREAS</h3>
         {area_links}
       </div>
       <div>
-        <h4>CONTACT</h4>
+        <h3>CONTACT</h3>
         <a href="tel:{SITE['phone_link']}" data-track="phone_click">📞 {SITE['phone_display']}</a>
         <a href="/contact.html">✉️ Send a Message</a>
         <a href="https://maps.google.com/?q={esc(SITE['address']['street']+', '+SITE['address']['city']+', '+SITE['address']['region'])}" rel="noopener">{SITE['address']['street']}<br>{SITE['address']['city']}, {SITE['address']['region']} {SITE['address']['postal']}</a>
@@ -966,8 +952,9 @@ def club_band():
 # ---------------------------------------------------------------------------
 
 def build_home():
-    title = f"Phoenix HVAC | AC Repair, R-454B Install & 24/7 Emergency | {SITE['name']}"
-    desc = f"Honest Phoenix HVAC — {SITE['avg_rating']}★ on {SITE['total_reviews']} Google reviews. Same-day AC repair, 2026 R-454B installs, SRP Cool Cash rebates handled. 24/7 emergency across Phoenix, Anthem & North Valley. {SITE['phone_display']}."
+    # Title kept to ~57 chars so it shows in full in Google SERPs (max ~60).
+    title = f"Phoenix HVAC, AC Repair & Install | Instant Heating & Air"
+    desc = f"Phoenix HVAC — {SITE['avg_rating']}★ on {SITE['total_reviews']} Google reviews. Same-day AC repair, R-454B installs, SRP rebates handled. Call {SITE['phone_display']}."
 
     # Live Google reviews — fetched from the Places API (data/google_reviews.py)
     # Each rebuild picks up the freshest snapshot in google_reviews.json.
@@ -1172,7 +1159,7 @@ def build_home():
     write("index.html", head(title, desc, "") + extra_schema + body)
 
 def build_service_hub():
-    title = f"HVAC Services in Phoenix & the North Valley | {SITE['name']}"
+    title = f"HVAC Services Phoenix & North Valley | Instant Heating & Air"
     desc = "Full-service Phoenix HVAC: AC repair & installation, heating, indoor air quality, 24/7 emergency, commercial. Licensed, bonded, same-day."
     crumbs = [("Home", "/"), ("Services", None)]
     page_schema = jsonld({"@context": "https://schema.org", "@graph": [schema_localbusiness(), schema_breadcrumbs([("Home","/"),("Services","/services/")])]})
@@ -1188,7 +1175,13 @@ def build_service_hub():
     </div>
   </section>
   <section class="section">
-    <div class="container">{services_grid()}</div>
+    <div class="container">
+      <div class="sec-head">
+        <h2>All Phoenix HVAC Services We Offer</h2>
+        <p>Click any service for pricing, warranty details, and FAQs — or call us to book direct.</p>
+      </div>
+      {services_grid()}
+    </div>
   </section>
   {trust_strip()}
   {final_cta()}
@@ -1274,7 +1267,7 @@ def build_service_page(svc):
         </div>
       </div>
       <aside class="side">
-        <h4>{cta_aside_heading}</h4>
+        <h2>{cta_aside_heading}</h2>
         <p>{cta_aside_subtext}</p>
         <div class="price">{esc(svc['pricing_value'])}</div>
         <small>{esc(svc['pricing_label'])} — {esc(svc['pricing_note'])}</small>
@@ -1347,7 +1340,7 @@ def build_service_page(svc):
     write(f"services/{svc['slug']}.html", head(title, desc, f"services/{svc['slug']}.html") + page_schema + body)
 
 def build_area_hub():
-    title = f"HVAC Service Areas | Phoenix, Anthem, North Valley — {SITE['name']}"
+    title = f"HVAC Service Areas | Phoenix & North Valley | Instant HVAC"
     desc = "Instant Heating and Air proudly serves Phoenix, Anthem, New River, Cave Creek, Desert Hills, North Scottsdale, Carefree, Glendale, Peoria, and Surprise."
     cards = ""
     for a in AREAS:
@@ -1406,8 +1399,8 @@ def build_area_hub():
     write("service-areas/index.html", head(title, desc, "service-areas/index.html", extra_head=leaflet_css) + page_schema + body)
 
 def build_area_page(area):
-    title = f"HVAC in {area['name']}, AZ | AC Repair, Install & Heating — {SITE['name']}"
-    desc = f"Same-day HVAC service in {area['name']}, AZ. AC repair, installation, heating, and maintenance for every {area['name']} ZIP. Licensed, bonded. Call {SITE['phone_display']}."
+    title = f"{area['name']} HVAC & AC Repair | Instant Heating & Air"
+    desc = f"Same-day HVAC in {area['name']}, AZ — AC repair, install, heating, maintenance. Licensed, bonded. Call {SITE['phone_display']}."
     crumbs = [("Home","/"),("Service Areas","/service-areas/"),(area['name'], f"/service-areas/{area['slug']}.html")]
 
     area_reviews = reviews_for_city(area['slug'], 3)
@@ -1448,7 +1441,7 @@ def build_area_page(area):
         </div>
       </div>
       <aside class="side">
-        <h4>Service in {esc(area['name'])}</h4>
+        <h2>Service in {esc(area['name'])}</h2>
         <p>Same-day appointments. Most {esc(area['name'])} jobs scheduled the same day you call.</p>
         <p style="font-size:0.875rem;color:#c9d7e3"><strong>Services offered in {esc(area['name'])}:</strong></p>
         <div style="font-size:0.875rem;color:#c9d7e3;line-height:1.8">{service_links}</div>
@@ -1530,7 +1523,7 @@ def build_about():
     write("about.html", head(title, desc, "about.html") + page_schema + body)
 
 def build_reviews():
-    title = f"Reviews | {SITE['name']} — 5-Star Rated HVAC in Phoenix"
+    title = f"Reviews | Instant Heating & Air — 5-Star Phoenix HVAC"
     desc = "Read real customer reviews of Instant Heating and Air. Phoenix and Anthem homeowners on honest pricing, fast response, and professional service."
     rev_cards = "".join(f'<div>{rev_card(r)}</div>' for r in REVIEWS)
     body = f"""{header('/reviews.html')}
@@ -1558,7 +1551,7 @@ def build_reviews():
     write("reviews.html", head(title, desc, "reviews.html") + page_schema + body)
 
 def build_maintenance_plan():
-    title = "The $18/mo Comfort Club | HVAC Maintenance Plan | Instant Heating and Air"
+    title = "Comfort Club: $18/mo HVAC Plan | Instant Heating & Air"
     desc = "$18/mo HVAC maintenance plan in Phoenix. Two tune-ups/year, 15% off repairs, priority dispatch, no overtime fees. Cancel anytime."
     body = f"""{header('/maintenance-plan.html')}
 <main id="main">
@@ -1582,16 +1575,15 @@ def build_maintenance_plan():
       <button type="button" class="modal-close" data-modal-close aria-label="Close form">&times;</button>
 
       <form class="club-signup ajax-form" id="comfort-form" action="{SITE['form_endpoints']['comfort_club']}" method="POST">
-        <h3 id="cc-heading">Sign Up in 30 Seconds</h3>
+        <h2 id="cc-heading">Sign Up in 30 Seconds</h2>
         <input type="hidden" name="_subject" value="Comfort Club Signup — Instant Heating and Air">
         <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_blacklist" value="let me know when i am subscribed,please keep me posted,send me news and updates by email,seo services,search engine optimization,digital marketing,web design services,guest post,backlink,link building,dofollow,increase your website traffic,rank higher on google,we can help you rank,outreach specialist,cryptocurrency,crypto investment,bitcoin,casino,viagra">
-        <input type="hidden" name="_captcha" value="true">
+        <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="_next" value="{SITE['success_redirect']}">
         <input type="hidden" name="form_type" value="comfort_club">
         <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="hp-field" aria-hidden="true">
-          <label>Website</label>
+          <label>Website (leave blank)</label>
           <input type="text" name="website" tabindex="-1" autocomplete="off">
         </div>
 
@@ -1716,7 +1708,7 @@ def build_maintenance_plan():
     write("maintenance-plan.html", head(title, desc, "maintenance-plan.html") + page_schema + body)
 
 def build_financing():
-    title = "HVAC Financing in Phoenix | 0% APR Options | Instant Heating and Air"
+    title = "HVAC Financing Phoenix | 0% APR Options | Instant HVAC"
     desc = "Flexible HVAC financing in Phoenix — 0% APR options, 12–120 month terms, quick approval. Make new installs affordable from $109/mo OAC."
     body = f"""{header('/financing.html')}
 <main id="main">
@@ -1763,10 +1755,10 @@ def build_financing():
     write("financing.html", head(title, desc, "financing.html") + page_schema + body)
 
 def build_contact():
-    title = f"Contact Instant Heating and Air | Phoenix HVAC | {SITE['phone_display']}"
+    title = f"Contact Instant Heating & Air | Phoenix HVAC"
     # Drop email from meta description so Cloudflare's auto email-obfuscation
     # doesn't mangle the description into garbage text in search snippets.
-    desc = f"Contact Instant Heating and Air in Phoenix, AZ. Call {SITE['phone_display']}, send a message, or book online. 24/7 emergency service across Phoenix and the North Valley."
+    desc = f"Contact Instant Heating and Air — Phoenix HVAC. Call {SITE['phone_display']}, message us, or book online. 24/7 emergency across the North Valley."
     body = f"""{header('/contact.html')}
 <main id="main">
   <div class="crumbs"><div class="container"><a href="/">Home</a> → <b>Contact</b></div></div>
@@ -1800,13 +1792,12 @@ def build_contact():
           <form action="{SITE['form_endpoints']['contact']}" method="POST" class="standard timed-form" id="contact-form" aria-label="Contact form">
             <input type="hidden" name="_subject" value="Contact form — Instant Heating and Air">
             <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_blacklist" value="let me know when i am subscribed,please keep me posted,send me news and updates by email,seo services,search engine optimization,digital marketing,web design services,guest post,backlink,link building,dofollow,increase your website traffic,rank higher on google,we can help you rank,outreach specialist,cryptocurrency,crypto investment,bitcoin,casino,viagra">
-            <input type="hidden" name="_captcha" value="true">
+            <input type="hidden" name="_captcha" value="false">
             <input type="hidden" name="_next" value="{SITE['success_redirect']}">
             <input type="hidden" name="form_type" value="contact_page">
             <input type="text" name="_honey" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="hp-field" aria-hidden="true">
-              <label>Website</label>
+              <label>Website (leave blank)</label>
               <input type="text" name="website" tabindex="-1" autocomplete="off">
             </div>
             <label for="c-name">Name</label>
@@ -1814,20 +1805,7 @@ def build_contact():
             <label for="c-email">Email</label>
             <input id="c-email" name="email" type="email" required autocomplete="email">
             <label for="c-phone">Phone</label>
-            <input id="c-phone" name="phone" type="tel" required pattern="[\\d\\s().+\\-]{{10,}}" autocomplete="tel" title="Please enter a valid phone number (at least 10 digits)">
-            <label for="c-service">What do you need?</label>
-            <select id="c-service" name="service" required>
-              <option value="">Choose one&hellip;</option>
-              <option>AC repair</option>
-              <option>AC installation or replacement</option>
-              <option>Heating repair</option>
-              <option>Heating installation or replacement</option>
-              <option>Maintenance or tune-up</option>
-              <option>Indoor air quality</option>
-              <option>Commercial HVAC</option>
-              <option>Billing or existing appointment</option>
-              <option>Something else</option>
-            </select>
+            <input id="c-phone" name="phone" type="tel" pattern="[\\d\\s().+\\-]{{10,}}" autocomplete="tel" title="Please enter a valid phone number (at least 10 digits)">
             <label for="c-msg">How can we help?</label>
             <textarea id="c-msg" name="message" required minlength="10" title="Please give us a brief description (at least 10 characters)"></textarea>
             <button type="submit" class="btn btn-orange">Send Message</button>
@@ -1847,8 +1825,8 @@ def build_contact():
     write("contact.html", head(title, desc, "contact.html") + page_schema + body)
 
 def build_book():
-    title = f"Get a Free HVAC Replacement Estimate | {SITE['name']} Phoenix HVAC"
-    desc = "Get an instant estimate on a new HVAC system in about 90 seconds. Free in-home quotes on system replacements across Phoenix and the North Valley. Repair calls carry an $84.50 diagnostic fee, waived with completed repair."
+    title = f"Free HVAC Replacement Estimate | Instant Heating & Air"
+    desc = "Get an instant HVAC replacement estimate in ~90 seconds. Free in-home quotes across Phoenix and the North Valley. $84.50 diagnostic — waived with repair."
     body = f"""{header('/book.html')}
 <main id="main">
   <div class="crumbs"><div class="container"><a href="/">Home</a> → <b>Get an Estimate</b></div></div>
@@ -1923,7 +1901,9 @@ def render_block(block):
     return ""
 
 def build_post(post):
-    title = f"{post['title']} | {SITE['name']} Blog"
+    # Blog post titles are long for content reasons; drop " Blog" suffix to
+    # recover 5 chars of SERP real-estate for the actual headline.
+    title = f"{post['title']} | Instant Heating & Air"
     desc = post['meta_description']
     body_html = "".join(render_block(b) for b in post['body'])
 
@@ -1979,7 +1959,7 @@ def build_post(post):
     write(f"blog/{post['slug']}.html", head(title, desc, f"blog/{post['slug']}.html", og_type="article") + page_schema + body)
 
 def build_blog_index():
-    title = f"Phoenix HVAC Blog | {SITE['name']}"
+    title = f"Phoenix HVAC Blog | Instant Heating & Air"
     desc = "Tips, decision guides, and honest HVAC advice from licensed Phoenix technicians. Written for homeowners, not salespeople."
     cards = ""
     for p in POSTS:
@@ -2006,7 +1986,13 @@ def build_blog_index():
     </div>
   </section>
   <section class="section">
-    <div class="container"><div class="svc-grid">{cards}</div></div>
+    <div class="container">
+      <div class="sec-head">
+        <h2>Latest Articles</h2>
+        <p>Buying guides, repair-vs-replace decisions, and Phoenix-specific HVAC advice — written by licensed techs, updated as the industry changes.</p>
+      </div>
+      <div class="svc-grid">{cards}</div>
+    </div>
   </section>
   {final_cta()}
 </main>
@@ -2020,7 +2006,10 @@ def build_blog_index():
 
 def build_legal(slug, h1, intro, sections):
     title = f"{h1} | {SITE['name']}"
-    desc = f"{h1} for {SITE['legal_name']}."
+    # Beef up the description so Google has something meaningful for the SERP
+    # snippet (default was just "{h1} for Instant Heating and Air, LLC." —
+    # ~45 chars, well under the 70-char minimum).
+    desc = f"{h1} for Instant Heating and Air — Phoenix HVAC. Family-owned, licensed AZ ROC #348556. Policies and customer rights."
     sec_html = ""
     for h, body in sections:
         sec_html += f"<h2>{esc(h)}</h2><p>{body}</p>"
@@ -2046,7 +2035,8 @@ def build_thanks():
       <span class="eyebrow">You're in</span>
       <h1>Thanks — We Got It.</h1>
       <p style="margin:0 auto;max-width:540px">A real human will call or email within one business day to confirm your details and schedule your first visit. If it's urgent or after hours, call us at <a href="tel:{SITE['phone_link']}" style="color:#FFC78F">{SITE['phone_display']}</a>.</p>
-      <div style="margin-top:28px">
+      <h2 style="margin-top:28px;font-size:1.5rem">What happens next</h2>
+      <div style="margin-top:14px">
         <a class="btn btn-orange" href="/">← Back to Home</a>
       </div>
     </div>
@@ -2059,14 +2049,15 @@ def build_thanks():
 
 def build_404():
     title = "Page Not Found | " + SITE['name']
-    desc = "The page you're looking for isn't here."
+    desc = "Page not found. Head back home to find Phoenix HVAC services, service areas, or reach Instant Heating and Air at (623) 352-9802 for 24/7 help."
     body = f"""{header()}
 <main id="main">
   <section class="page-head" style="text-align:center;padding:100px 0">
     <div class="container">
       <h1>404 — Page Not Found</h1>
       <p>This page doesn't exist. But our AC techs do, and they're ready to help.</p>
-      <div style="margin-top:24px">
+      <h2 style="margin-top:28px;font-size:1.5rem">Where to go next</h2>
+      <div style="margin-top:14px">
         <a class="btn btn-orange" href="/">← Back to Home</a>
         <a class="btn btn-outline" href="tel:{SITE['phone_link']}" style="margin-left:10px">📞 {SITE['phone_display']}</a>
       </div>
@@ -2165,7 +2156,7 @@ def build_chatbot_knowledge():
     """
     knowledge = {
         "version": "1.0.0",
-        "generated_at": (LAST_FETCHED or time.strftime("%Y-%m-%d", time.gmtime())),
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "company": {
             "name": SITE['name'],
             "legal_name": SITE['legal_name'],
@@ -2283,7 +2274,7 @@ def build_chatbot_knowledge():
     out_dir = OUT / "assets" / "data"
     out_dir.mkdir(parents=True, exist_ok=True)
     json_path = out_dir / "iha-knowledge.json"
-    json_path.write_text(json.dumps(knowledge, indent=2, ensure_ascii=False), encoding="utf-8")
+    json_path.write_text(json.dumps(knowledge, indent=2, ensure_ascii=False))
     print(f"  wrote assets/data/iha-knowledge.json ({json_path.stat().st_size} bytes)")
 
 

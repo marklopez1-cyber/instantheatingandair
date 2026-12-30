@@ -1150,7 +1150,10 @@ p { margin: 0 0 1em; }
 /* Footer */
 footer { background: var(--navy-2); color: #9db0c0; padding: 56px 0 24px; font-size: 0.9375rem; }
 footer .row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 30px; }
-footer h4 { color: #fff; font-size: 0.875rem; letter-spacing: 0.1em; margin-bottom: 14px; }
+/* Footer section labels — rendered as h3 for correct heading hierarchy
+   (h2 → h3 instead of the h2 → h4 skip Lighthouse flags) but styled as
+   small all-caps eyebrows to keep the compact dark footer look. */
+footer h3 { color: #fff; font-size: 0.875rem; letter-spacing: 0.1em; margin-bottom: 14px; text-transform: uppercase; font-family: 'Inter', sans-serif; font-weight: 800; }
 footer a { color: #9db0c0; text-decoration: none; display: block; padding: 3px 0; }
 footer a:hover { color: var(--orange); }
 footer .brand-footer img { width: 200px; filter: brightness(0) invert(1); }
@@ -1179,7 +1182,10 @@ footer .base { border-top: 1px solid rgba(255,255,255,.08); margin-top: 36px; pa
 .svc-hero .kv .i b { display: block; color: var(--navy); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
 .svc-hero .kv .i span { color: var(--mute); font-size: 0.9375rem; }
 .svc-hero .side { background: var(--navy); color: #fff; border-radius: var(--radius-lg); padding: 28px; position: sticky; top: 100px; }
-.svc-hero .side h4 { color: #fff; font-size: 1.375rem; margin-bottom: 6px; font-family: 'Barlow Condensed', sans-serif; text-transform: none; }
+/* Aside heading in service/area hero — rendered as h2 for proper hierarchy
+   (h1 → h2 instead of the h1 → h4 skip) but visually kept compact so it
+   doesn't fight the hero h1 for attention. */
+.svc-hero .side h2, .svc-hero .side h4 { color: #fff; font-size: 1.375rem; line-height: 1.1; margin-bottom: 6px; font-family: 'Barlow Condensed', sans-serif; text-transform: none; letter-spacing: 0; }
 .svc-hero .side p { color: #c9d7e3; font-size: 0.875rem; margin-bottom: 14px; }
 .svc-hero .side .price { font-family: 'Barlow Condensed', sans-serif; font-size: 2.75rem; color: var(--orange); line-height: 1; font-weight: 800; margin-bottom: 6px; }
 .svc-hero .side small { color: #a8b9c9; font-size: 0.75rem; display: block; margin-bottom: 16px; }
@@ -1310,7 +1316,7 @@ body.modal-open { overflow: hidden; }
 
 /* Comfort Club signup form (lives inside the modal — no card chrome of its own) */
 .club-signup { color: var(--ink); text-align: left; }
-.club-signup h3 { color: var(--navy); text-transform: none; font-size: 1.625rem; margin-bottom: 18px; text-align: center; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0; }
+.club-signup h2, .club-signup h3 { color: var(--navy); text-transform: none; font-size: 1.625rem; margin-bottom: 18px; text-align: center; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0; line-height: 1.1; }
 .club-signup .cc-field { margin-bottom: 12px; }
 .club-signup label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--navy); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
 .club-signup .cc-optional { color: var(--mute); font-weight: 500; text-transform: none; letter-spacing: 0; }

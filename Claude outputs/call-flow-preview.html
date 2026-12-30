@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Flow Map</title>
+<meta name="description" content="Preview of the live call-routing flow map for the Call routing settings page.">
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --line:#cbd5e1;
+    --brand:#2563eb; --brand-soft:#eff6ff; --brand-bd:#bfdbfe;
+    --green:#f0fdf4; --green-bd:#bbf7d0; --green-ink:#15803d;
+    --amber:#fffbeb; --amber-bd:#fde68a; --amber-ink:#b45309;
+    --violet:#f5f3ff; --violet-bd:#ddd6fe; --violet-ink:#6d28d9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1220; --card:#111a2b; --ink:#e5edf9; --muted:#9fb0c9; --line:#33415c;
+      --brand:#60a5fa; --brand-soft:#16233b; --brand-bd:#274972;
+      --green:#0f2417; --green-bd:#1f5133; --green-ink:#86efac;
+      --amber:#2a2110; --amber-bd:#5b451a; --amber-ink:#fcd34d;
+      --violet:#1d1733; --violet-bd:#43356e; --violet-ink:#c4b5fd;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4;padding:24px 16px}
+  .wrap{max-width:520px;margin:0 auto}
+  .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .hd h1{font-size:16px;margin:0;font-weight:800}
+  .hd .meta{font-size:11px;color:var(--muted)}
+  .previewnote{font-size:12px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:8px 0 16px}
+  .panel{background:color-mix(in srgb, var(--card) 70%, transparent);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .node{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.04);text-align:left;display:flex;align-items:center;gap:10px}
+  .node .ico{font-size:18px;line-height:1}
+  .node .t{font-size:14px;font-weight:700;margin:0}
+  .node .s{font-size:12px;color:var(--muted);margin:2px 0 0}
+  .node.click{cursor:pointer}
+  .node.click:hover{border-color:var(--brand);box-shadow:0 2px 8px rgba(37,99,235,.12)}
+  .edit{margin-left:auto;font-size:10px;font-weight:700;color:var(--brand)}
+  .chip{margin-left:auto;font-size:10px;font-weight:700;color:var(--muted);background:color-mix(in srgb,var(--line) 40%,transparent);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .brand{border-color:var(--brand-bd);background:var(--brand-soft)}
+  .green{border-color:var(--green-bd);background:var(--green)}
+  .amber{border-color:var(--amber-bd);background:var(--amber)}
+  .violet{border-color:var(--violet-bd);background:var(--violet)}
+  .arrow{display:flex;flex-direction:column;align-items:center;padding:6px 0;color:var(--line)}
+  .arrow .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+  .arrow .bar{width:1px;height:16px;background:var(--line)}
+  .arrow .tip{margin-top:-4px}
+  .branch{border:1px dashed var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:12px;padding:12px;margin-top:8px}
+  .branch .h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px}
+  .keys{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .keys .kh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .keys .kh .t{font-size:14px;font-weight:700}
+  .keyrow{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:color-mix(in srgb,var(--line) 12%,transparent);border-radius:10px;padding:7px 8px;font-size:12px;margin-bottom:6px}
+  .keyrow:last-child{margin-bottom:0}
+  .keycap{width:24px;height:24px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#0f172a;color:#fff;font-weight:800}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .keycap{background:#334155}}
+  .keyrow .arw{color:var(--muted)}
+  .keyrow.dash{border-style:dashed;background:transparent;color:var(--muted)}
+  .keycap.mut{background:color-mix(in srgb,var(--line) 55%,transparent);color:var(--muted)}
+  .stack>*+*{margin-top:8px}
+  .foot{font-size:11px;color:var(--muted);text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>How your calls flow</h1>
+    <span class="meta">Updates as you edit · click a step to jump to it</span>
+  </div>
+  <div class="previewnote">Preview of the new map on your <b>Call routing</b> page, built from your current settings. In the app it's live and each step scrolls to its editor.</div>
+
+  <div class="panel">
+    <div class="node brand"><span class="ico">📞</span><span><p class="t">Incoming call</p><p class="s">A customer calls your business number</p></span></div>
+    <div class="arrow"><span class="bar"></span><span class="tip">▾</span></div>
+
+    <div class="node"><span class="ico">🕐</span><span><p class="t">Business hours check</p><p class="s">Open Mon, Tue, Wed, Thu, Fri, Sat</p></span><span class="chip">Phone &amp; hours</span></div>
+
+    <div class="branch">
+      <div class="h">If after hours →</div>
+      <div class="node violet"><span class="ico">🤖</span><span><p class="t">AI receptionist answers</p><p class="s">Books jobs, takes messages, handles emergencies</p></span><span class="chip">AI receptionist</span></div>
+    </div>
+
+    <div class="arrow"><span class="lbl">During open hours</span><span class="bar"></span><span class="tip">▾</span></div>
+
+    <div class="node brand click"><span class="ico">🔊</span><span><p class="t">Greeting &amp; menu plays</p><p class="s">“Thank you for calling Instant Air, For scheduling press 1, for Billing press 2, If you'd…”</p></span><span class="edit">Edit ↓</span></div>
+    <div class="arrow"><span class="bar"></span><span class="tip">▾</span></div>
+
+    <div class="keys">
+      <div class="kh"><span class="ico">⌨️</span><span class="t">Caller presses a key</span><span class="edit" style="margin-left:auto">Edit ↓</span></div>
+      <div class="keyrow"><span class="keycap">1</span><b>Scheduling</b><span class="arw">→</span><span>Group 1</span></div>
+      <div class="keyrow"><span class="keycap">2</span><b>Billing</b><span class="arw">→</span><span>Group 1</span></div>
+      <div class="keyrow"><span class="keycap">3</span><b>Learn More</b><span class="arw">→</span><span>Group 1</span></div>
+      <div class="keyrow dash"><span class="keycap mut">⋯</span><span>No key after 7s, or invalid key</span><span class="arw">→</span><b>Voicemail</b></div>
+    </div>
+
+    <div class="arrow"><span class="lbl">Option that rings a group</span><span class="bar"></span><span class="tip">▾</span></div>
+
+    <div class="node click"><span class="ico">👥</span><span><p class="t">Ring group: Group 1</p><p class="s">Everyone at once · 14s · 2 phones</p></span><span class="edit">Edit ↓</span></div>
+
+    <div class="arrow"><span class="lbl">If no one answers</span><span class="bar"></span><span class="tip">▾</span></div>
+
+    <div class="node violet"><span class="ico">🤖</span><span><p class="t">AI receptionist picks up</p><p class="s">Fallback during business hours when no one answers</p></span><span class="chip">AI receptionist</span></div>
+    <div class="arrow"><span class="lbl">If AI is unavailable</span><span class="bar"></span><span class="tip">▾</span></div>
+
+    <div class="node green"><span class="ico">📥</span><span><p class="t">Voicemail</p><p class="s">Plays your recorded greeting, then records a message</p></span></div>
+  </div>
+
+  <div class="foot">Live in-app version added to the Call routing page · pending deploy</div>
+</div>
+</body>
+</html>
